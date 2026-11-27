@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#7a3e9d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>MTG Arena</title>
+  <script src="js/zip.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+  <div id="top">
+    <div id="topl">
+      <div class="bar">
+        <button id="imp">My Deck</button>
+        <button id="oimp" class="s">Opponent Deck</button>
+        <input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" hidden>
+        <button class="s" id="land" disabled>My lands</button>
+        <button class="s" id="olnd" disabled>Opp lands</button>
+        <button class="s" id="scan" disabled>Scan cards</button>
+        <button class="s" id="tp" disabled>Data template</button>
+        <button id="go" disabled>Start 1v1</button>
+        <button class="s" id="atkall" disabled style="display:none">Attack All (A)</button>
+        <button class="s" id="cmb" disabled>Combat (C)</button>
+        <button class="s" id="end" disabled>End turn (E)</button>
+        <button id="cont" style="display:none">Continue</button><button class="s" id="snd">Sound: On</button><button class="s" id="szm" title="Smaller cards">A&minus;</button><button class="s" id="szp" title="Bigger cards">A+</button><button class="s" id="fs" title="Full screen">&#x26F6;</button>
+      </div>
+      <div class="st" id="stat" style="display:none">Import a zip with PNG cards + cards.csv or cards.json.</div>
+      <div class="st" id="ph" style="display:none"></div>
+    </div>
+    <div id="log" title="Click to enlarge"></div>
+  </div>
+  <div class="board opp" id="b1"></div>
+  <div id="titlebar">MTG offline by kenneth cubillan</div>
+  <div class="board me" id="b0"></div>
+
+  <div class="modal" id="modal">
+    <div class="box">
+      <h3 id="lt" style="margin:0 0 4px">Add basic lands</h3>
+      <div class="st">Tick a land and set how many pcs.</div>
+      <div id="rows"></div>
+      <div class="acts"><button class="s" id="cancel">Skip</button><button id="ok">Add to deck</button></div>
+    </div>
+  </div>
+  <div class="modal" id="pilem">
+    <div class="box" style="max-width:min(900px,96vw)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h3 id="pilet" style="margin:0"></h3><button class="s" id="pilex">Close</button>
+      </div>
+      <div id="pilel" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:70vh;overflow:auto"></div>
+    </div>
+  </div>
+  <div class="modal" id="logm">
+    <div class="box" style="max-width:min(900px,96vw)">
+      <div class="logbar">
+        <h3 style="margin:0">Game log</h3>
+        <div class="acts"><button class="s" id="logx">Export</button><button class="s" id="logc">Close</button></div>
+      </div>
+      <div id="logfull"></div>
+    </div>
+  </div>
+  <div class="modal" id="zoom">
+    <div class="box">
+      <div class="hw"><img id="zi" alt="">
+        <div class="pt" id="zpt"></div>
+      </div>
+      <div id="zn" style="display:none"></div>
+      <div class="st" id="zd" style="display:none"></div>
+      <div class="acts" id="za" style="justify-content:center"></div>
+    </div>
+  </div>
+  <div class="modal" id="holdm">
+    <div class="box" style="max-width:560px;text-align:center">
+      <h3 id="holdt" style="margin:0 0 4px"></h3>
+      <div class="st">You may cast an instant now, or continue. (Space = Continue)</div>
+      <div id="holdl" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0"></div>
+      <div class="acts" style="justify-content:center"><button id="holdc">Continue</button></div>
+    </div>
+  </div>
+  <div class="modal" id="blk">
+    <div class="box">
+      <h3 style="margin:0">Opponent attacks!</h3>
+      <div class="st">Click a creature to block that attacker (one blocker per attacker). Hover a card to enlarge it.
+      </div>
+      <div id="bl"></div>
+      <div class="acts"><button id="bok">Confirm blocks</button></div>
+    </div>
+  </div>
+  <div class="modal" id="tg">
+    <div class="box">
+      <h3 style="margin:0 0 6px">Choose a target</h3>
+      <div class="acts" id="tgb" style="flex-direction:column"></div>
+    </div>
+  </div>
+  <div id="ban"></div>
+  <div id="warn"></div>
+  <div id="hov">
+    <div class="hw"><img id="hovimg" alt="">
+      <div class="pt" id="hpt"></div>
+    </div>
+  </div>
+  <div class="modal" id="lifem">
+    <div class="box" style="text-align:center">
+      <h3 style="margin:0 0 4px">Starting life total</h3>
+      <div class="st">Type a number, or pick a preset.</div>
+      <input id="lifein" type="number" min="1" max="999" value="20"
+        style="width:120px;font-size:28px;text-align:center;margin:10px 0;padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)">
+      <div class="acts" style="justify-content:center;margin-top:0"><button class="s" id="l20">20</button><button
+          class="s" id="l40">40</button></div>
+      <div class="acts" style="justify-content:center"><button class="s" id="lifecancel">Cancel</button><button
+          id="lifeok">Start</button></div>
+    </div>
+  </div>
+  <div class="modal" id="endm">
+    <div class="box" style="text-align:center">
+      <h2 id="et" style="margin:4px 0 6px"></h2>
+      <div class="st" id="es"></div>
+      <div class="acts" style="justify-content:center"><button id="ea">Play again</button><button class="s"
+          id="ec">Close</button></div>
+    </div>
+  </div>
+  <div class="modal" id="tpm">
+    <div class="box">
+      <h3 style="margin:0">Data template (CSV)</h3>
+      <div class="st">After a scan this is cards.json, already filled in: save it as cards.json in the zip so you
+        never rescan. Otherwise copy it into cards.csv and fill it in. type e.g. Creature, Instant, Land. cost e.g.
+        {2}{G}. keywords e.g. flying; trample. produces (non-basic lands) e.g. WU. Add it to the zip next to the PNGs.
+      </div><textarea id="tt" readonly></textarea>
+      <div class="acts"><button class="s" onclick="$('tpm').classList.remove('on')">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Classic scripts, order matters: each file uses globals from the ones before it
+       (and ui.js last because it wires DOM handlers at load time). -->
+  <script src="js/utils.js"></script>
+  <script src="js/assets/land-art.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/commander.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register("sw.js").catch(function () { });
+    }
+  </script>
+</body>
+
+</html>
